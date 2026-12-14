@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled, { createGlobalStyle, keyframes } from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppProvider, useApp } from './context/AppContext';
@@ -232,18 +232,11 @@ function renderScreen(current) {
 
 function AppInner() {
   const { current, canGoBack, goBack, goHome, navigate } = useApp();
-  const { currentPlayer, players } = usePlayers();
+  const { currentPlayer } = usePlayers();
   const [modal, setModal] = useState(false);
   const screenKey = current.screen + JSON.stringify(current.params);
 
-  // בכניסה ראשונה ללא שחקנים - פתיחת יצירת שחקן
-  const [askedOnce, setAskedOnce] = useState(false);
-  useEffect(() => {
-    if (players.length === 0 && !askedOnce) {
-      setModal(true);
-      setAskedOnce(true);
-    }
-  }, [players.length, askedOnce]);
+
 
   return (
     <>
@@ -265,7 +258,7 @@ function AppInner() {
             <PlayerChip onClick={() => setModal(true)}>
               <span className="av">{currentPlayer?.emoji || '👤'}</span>
               <span className="info">
-                <span className="nm">{currentPlayer?.name || 'התחבר'}</span>
+                <span className="nm">{currentPlayer?.name || 'בחירת שחקן'}</span>
                 <span className="pt">⭐ {currentPlayer?.points || 0}</span>
               </span>
             </PlayerChip>
@@ -307,15 +300,19 @@ function AppInner() {
   );
 }
 
+function PlayerSession() {
+  const { currentPlayer } = usePlayers();
+  const id = currentPlayer?.id || 'guest';
+  return <AppProvider key={id} playerId={id}><AppInner /></AppProvider>;
+}
+
 export default function App() {
   return (
     <>
       <GlobalStyle />
-      <AppProvider>
-        <PlayersProvider>
-          <AppInner />
-        </PlayersProvider>
-      </AppProvider>
+      <PlayersProvider>
+        <PlayerSession />
+      </PlayersProvider>
     </>
   );
 }

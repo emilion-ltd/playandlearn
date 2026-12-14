@@ -4,27 +4,29 @@ const AppContext = createContext(null);
 
 const STORAGE_KEY = 'learn-he-progress-v1';
 
-function loadProgress() {
+function loadProgress(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
 }
 
-export function AppProvider({ children }) {
+export function AppProvider({ children, playerId }) {
   // ניווט מבוסס מצב (stack) ללא תלות חיצונית
   const [stack, setStack] = useState([{ screen: 'home', params: {} }]);
-  const [progress, setProgress] = useState(loadProgress);
+  // Keep unassigned legacy scores intact instead of attributing them to a child.
+  const storageKey = STORAGE_KEY + ':' + playerId;
+  const [progress, setProgress] = useState(() => loadProgress(storageKey));
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      localStorage.setItem(storageKey, JSON.stringify(progress));
     } catch {
       // התעלמות משגיאות אחסון (מצב פרטי וכד')
     }
-  }, [progress]);
+  }, [progress, storageKey]);
 
   const navigate = useCallback((screen, params = {}) => {
     setStack((prev) => [...prev, { screen, params }]);

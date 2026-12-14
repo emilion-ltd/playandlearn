@@ -120,6 +120,8 @@ export default function QuizGame({ title, emoji, color = theme.colors.primary, m
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState(null);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [hinted, setHinted] = useState(false);
+  const [earned, setEarned] = useState(0);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
@@ -128,6 +130,8 @@ export default function QuizGame({ title, emoji, color = theme.colors.primary, m
     setIndex(0);
     setSelected(null);
     setShowFeedback(false);
+    setHinted(false);
+    setEarned(0);
     setScore(0);
     setFinished(false);
   }, [makeQuestions]);
@@ -145,18 +149,22 @@ export default function QuizGame({ title, emoji, color = theme.colors.primary, m
     if (showFeedback) return;
     setSelected(i);
     setShowFeedback(true);
-    if (i === q.correct) setScore((s) => s + 1);
+    if (i === q.correct) {
+      setScore((s) => s + 1);
+      setEarned((v) => v + (hinted ? 0.5 : 1));
+    }
   };
 
   const next = () => {
     if (index < questions.length - 1) {
+      setHinted(false);
       setIndex((p) => p + 1);
       setSelected(null);
       setShowFeedback(false);
     } else {
       const stars = starsFor(score, questions.length);
       setFinished(true);
-      if (gameId) submitScore(gameId, score * 10);
+      if (gameId) submitScore(gameId, Math.round(100 * earned / questions.length));
       onFinish?.(score, questions.length, stars);
     }
   };
@@ -170,7 +178,7 @@ export default function QuizGame({ title, emoji, color = theme.colors.primary, m
           <h2 style={{ color: theme.colors.text }}>סיימת את {title}!</h2>
           <Stars value={stars} size="2.2rem" />
           <div style={{ fontSize: '1.4rem', fontWeight: 800, color }}>
-            {score} / {questions.length} תשובות נכונות
+            {score} / {questions.length} תשובות נכונות · {Math.round(100 * earned / questions.length)} נקודות מתוך 100
           </div>
           <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>
             <Button onClick={init} style={{ background: color }}>שחק שוב 🔁</Button>
@@ -197,7 +205,10 @@ export default function QuizGame({ title, emoji, color = theme.colors.primary, m
 
       <AnimatePresence mode="wait">
         <QCard key={index} initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }}>
-          {q.display && <Display>{q.display}</Display>}
+          {q.display && (gameId !== 'science' || hinted || showFeedback) && <Display>{q.display}</Display>}
+          {gameId === 'science' && q.display && !hinted && !showFeedback && (
+            <Button $variant="ghost" $small onClick={() => setHinted(true)}>רמז בתמונה · חצי ניקוד</Button>
+          )}
           <Prompt>{q.prompt}</Prompt>
           <Answers>
             {q.answers.map((ans, i) => {

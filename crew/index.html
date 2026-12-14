@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LumoCrew • משימה משפחתית בחלל</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142345;background:#f4f6fc;font:17px/1.5 Arial,sans-serif}button,a,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button,select{border:0;background:white;border-radius:15px;padding:12px 18px;font-weight:700}button:hover,a:hover{transform:translateY(-2px);filter:brightness(.97)}:focus-visible{outline:4px solid #eb8700;outline-offset:3px}button:disabled{cursor:default;transform:none}
+header,main,footer{width:min(1090px,93%);margin:auto}header,.row,.top{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0}.logo{font:bold 30px Arial;letter-spacing:-1.7px;background:none;padding:0;direction:ltr;display:flex;align-items:center;gap:9px}.logo span{color:#5c47dd}.logo i{display:grid;place-items:center;background:#5944dc;color:#d8fc76;width:40px;height:40px;border-radius:13px;transform:rotate(-10deg)}
+.stat{border:1px solid #dee3ee;font-size:15px}.hero{background:radial-gradient(ellipse at 18% 67%,#6642c3,transparent 55%),linear-gradient(125deg,#202577,#111940);color:white;border-radius:32px;overflow:hidden;position:relative;isolation:isolate;min-height:355px;padding:47px 5%}.hero svg{position:absolute;left:0;bottom:0;width:54%;z-index:-1}.hero p{color:#e1e4ff;max-width:45%;margin:12px 0 24px}.tag{font-weight:bold;color:#6451ca;font-size:15px}.hero .tag{color:#dcff84}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5vw,63px);line-height:1.02;letter-spacing:-2px;margin:15px 0}h2{font-size:28px;letter-spacing:-.7px}.primary{background:#5942db;color:white;padding:14px 27px}.hero .primary{background:#dbfe7e;color:#19294b;box-shadow:0 4px 0 #98bd43;font-size:19px}.top{margin:27px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel{background:white;border:1px solid #e1e5f2;border-radius:22px;padding:21px;box-shadow:0 5px 0 #e8ebf4}.card{display:flex;text-align:right;gap:14px;align-items:center;font-size:19px;font-weight:bold}.card i,.avatar{background:var(--bg,#e9e5ff);border-radius:17px;min-width:58px;height:58px;display:grid;place-items:center;font: bold 29px Arial;color:#37287e}.card small,small,footer,p{font-weight:400;color:#526280}.card small{display:block;font-size:15px}.card b{margin-right:auto}.panel{max-width:720px;margin:20px auto;padding:clamp(16px,4vw,36px)}.panel>*+*{margin-top:18px}.soft,select{background:#f0efff;color:#42349b}.row{flex-wrap:wrap}.player{display:flex;align-items:center;gap:12px}.player select{margin-right:auto}.player b{flex:1}.avatar{font-style:normal}.center{text-align:center}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answers button{border:2px solid #dce1f0;font-size:21px;padding:17px 5px;overflow-wrap:anywhere}.answers .yes,.yes{background:#dcf9e8;border-color:#32a977;color:#116346}.answers .no{background:#ffe8dd;border-color:#ee937a;color:#8d331d}.feedback{padding:14px;border-radius:15px;background:#f0f2fa}.track{display:flex;gap:5px}.track i{height:10px;flex:1;background:#e4e6f3;border-radius:10px}.track .on{background:#664deb}.track .done{background:#37bb95}.big{font-size:clamp(25px,4vw,39px);padding:25px 0;line-height:1.3}.board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.board button{aspect-ratio:1.35;background:#4c3cc2;color:white;font-size:clamp(22px,4vw,36px);padding:0}.board .lit{background:#dffb99;color:#212e43}.board .found{background:#d2f3ee;color:#225254}footer{text-align:center;padding:32px 0;font-size:14px}main:focus{outline:none}.quiet{background:none;padding:9px;color:#5043b4;font-size:15px}.orb{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-9px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.hero{min-height:300px;padding:30px}.hero p{max-width:52%}}
+@media(max-width:620px){.grid{grid-template-columns:1fr;gap:11px}.hero{padding:24px 20px 178px}.hero svg{width:290px;max-width:90%;left:calc(50% - 145px);bottom:-15px}.hero p{max-width:100%;margin:9px 0 16px;font-size:16px}.hero h1{font-size:37px;margin:10px 0}.hero h1 br{display:none}.hero .primary{font-size:17px;padding:12px 19px}.card{padding:14px}.logo{font-size:23px;gap:6px}.logo i{width:32px;height:32px}.stat{padding:9px;font-size:13px}.top h2,h2{font-size:23px}header{padding:15px 0}.player select{padding:10px 5px;font-size:15px}.avatar{min-width:43px;height:43px;font-size:24px}.player{gap:7px}.panel{margin:5px auto}.top{margin-top:21px}}
+#snake{display:grid;grid-template-columns:repeat(9,1fr);max-width:min(345px,43vh);margin:12px auto;background:#182641;gap:3px;padding:7px;border-radius:16px;touch-action:none;user-select:none}#snake span{aspect-ratio:1;border-radius:24%;display:grid;place-items:center;font:bold clamp(13px,4vw,19px) Arial}#snake+.row{max-width:340px;margin:12px auto}#snake+.row button{font-size:23px;padding:9px 16px}.lane{display:flex;gap:12px;align-items:center}.lane span{flex:1;background:repeating-linear-gradient(90deg,#edecff 0 29%,#d3d0ff 29% 30%);border-radius:12px;position:relative;height:38px;direction:ltr}.lane i{position:absolute;font-size:23px;transform:scaleX(-1);font-style:normal}
+</style>
+<header><button class="logo" data-act="home" aria-label="LumoCrew דף הבית"><i>✦</i><b>Lumo<span>Crew</span></b></button><button class="stat" data-act="stats" id="stats"></button></header>
+<main tabindex="-1"></main><footer id="foot"></footer>
+<template id="art">
+<svg viewBox="0 0 560 365" aria-hidden="true">
+<defs>
+<linearGradient id="moon" x2=".2" y2="1"><stop stop-color="#bcadff"/><stop offset="1" stop-color="#5642b7"/></linearGradient>
+<linearGradient id="suit" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#e7f5ff"/><stop offset="1" stop-color="#9ea0eb"/></linearGradient>
+<radialGradient id="glass" cx=".3" cy=".2" r=".8"><stop stop-color="#556adb"/><stop offset=".7" stop-color="#1c2363"/><stop offset="1" stop-color="#100e40"/></radialGradient>
+<path id="star" d="M0 -13 Q1 -1 11 0 Q1 1 0 13 Q-1 1 -11 0 Q-1 -1 0 -13" fill="#ebffab"/>
+<pattern id="sky" width="103" height="86" patternUnits="userSpaceOnUse"><circle cx="7" cy="34" r="1.7" fill="#fff"/><circle cx="76" cy="14" r="1" fill="#fff"/><circle cx="44" cy="67" r="1.2" fill="#acbfff"/></pattern>
+</defs>
+<rect width="540" height="360" fill="url(#sky)"/>
+<g transform="translate(103 99) rotate(-26)"><circle r="43" fill="#ffb665"/><path d="M-39 -16Q0 0 40 -14M-39 16Q0 31 39 16" fill="none" stroke="#ff8662" stroke-width="10"/><path d="M-42 -9C-154 2 141 29 43 -8" stroke="#ffe8b0" fill="none" stroke-width="7"/></g>
+<use href="#star" x="196" y="48"/><use href="#star" x="448" y="105"/><use href="#star" x="145" y="222"/><use href="#star" x="495" y="257"/>
+<path d="M-10 308 Q208 218 549 371 H-10" fill="url(#moon)"/><g fill="#7160c8"><ellipse cx="206" cy="315" rx="107" ry="14"/><ellipse cx="60" cy="331" rx="35" ry="10"/><ellipse cx="365" cy="347" rx="43" ry="9"/></g>
+<g class="orb"><g transform="rotate(12 302 172)" fill="url(#suit)" stroke="#8886d5" stroke-width="3">
+<rect x="218" y="160" width="92" height="102" rx="24" fill="#7360ec"/>
+<rect x="238" y="223" width="51" height="76" rx="24" transform="rotate(26 263 224)"/><rect x="304" y="218" width="50" height="70" rx="23" transform="rotate(-26 329 224)"/>
+<rect x="235" y="161" width="121" height="104" rx="44"/>
+<path d="M248 193Q199 178 192 141" fill="none" stroke="#dfeaff" stroke-width="34" stroke-linecap="round"/><circle cx="188" cy="134" r="23" fill="#cfff76"/>
+<path d="M349 189Q379 213 403 178" fill="none" stroke="#dfeaff" stroke-width="34" stroke-linecap="round"/><circle cx="406" cy="173" r="22" fill="#ccff70"/>
+<rect x="266" y="203" width="59" height="34" rx="9" fill="#6555df"/><circle cx="281" cy="220" r="6" fill="#d8ff77"/><path d="M297 220h17" stroke="white" stroke-width="5"/>
+<rect x="209" y="53" width="181" height="143" rx="70"/><rect x="225" y="72" width="149" height="105" rx="52" fill="url(#glass)" stroke="#989aff" stroke-width="5"/>
+<path d="M246 110Q257 88 283 88" fill="none" stroke="white" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
+<g fill="#96ffec" stroke="none"><rect x="270" y="112" width="13" height="28" rx="7"/><rect x="320" y="112" width="13" height="28" rx="7"/></g>
+<path d="M291 143q10 12 21 0" fill="none" stroke="#a8ffee" stroke-width="5" stroke-linecap="round"/>
+</g></g></svg></template>
+<script>
+'use strict';
+// Geometry excerpt from emilion-ltd/qubik-solver/cube-core.js
+const CubeCore = (() => {
+  // ---------- geometry: x right, y up, z toward viewer ----------
+  const POS = [], INDEX = new Map();
+  const key = (p, n) => p.join(',') + '|' + n.join(',');
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 9; i++) {
+    const r = Math.floor(i / 3), c = i % 3; let p, n;
+    if (f === 0) { p = [-1 + c, 1, -1 + r]; n = [0, 1, 0]; }
+    else if (f === 1) { p = [1, 1 - r, 1 - c]; n = [1, 0, 0]; }
+    else if (f === 2) { p = [-1 + c, 1 - r, 1]; n = [0, 0, 1]; }
+    else if (f === 3) { p = [-1 + c, -1, 1 - r]; n = [0, -1, 0]; }
+    else if (f === 4) { p = [-1, 1 - r, -1 + c]; n = [-1, 0, 0]; }
+    else { p = [1 - c, 1 - r, -1]; n = [0, 0, -1]; }
+    POS.push({ p, n }); INDEX.set(key(p, n), POS.length - 1);
+  }
+  function rot(v, axis, k) {
+    let [x, y, z] = v;
+    for (let i = 0; i < ((k % 4) + 4) % 4; i++) {
+      if (axis === 0) [x, y, z] = [x, -z, y];
+      else if (axis === 1) [x, y, z] = [z, y, -x];
+      else [x, y, z] = [-y, x, z];
+    }
+    return [x, y, z];
+  }
+  const FACE_AXIS = { U: [1, 1], D: [1, -1], R: [0, 1], L: [0, -1], F: [2, 1], B: [2, -1] };
+  function permFor(axis, sign, k, whole) {
+    const perm = Array.from({ length: 54 }, (_, i) => i);
+    POS.forEach(({ p, n }, i) => {
+      if (whole || p[axis] === sign) perm[INDEX.get(key(rot(p, axis, k), rot(n, axis, k)))] = i;
+    });
+    return perm;
+  }
+  const MOVES = {};
+  for (const f in FACE_AXIS) {
+    const [a, s] = FACE_AXIS[f];
+    MOVES[f] = permFor(a, s, -s); MOVES[f + "'"] = permFor(a, s, s); MOVES[f + '2'] = permFor(a, s, 2);
+  }
+  const compose = (p1, p2) => p2.map(j => p1[j]);
+  const algPerm = alg => alg.split(/\s+/).filter(Boolean).reduce((p, m) => compose(p, MOVES[m]), Array.from({ length: 54 }, (_, i) => i));
+  function apply(s, perm) { const o = new Array(54); for (let j = 0; j < 54; j++) o[j] = s[perm[j]]; return o; }
+  const inverse = m => m.endsWith("'") ? m[0] : (m.endsWith('2') ? m : m + "'");
+  return {apply, MOVES, inverse};
+})();
+const words=[["Dog","כלב"],["Cat","חתול"],["Lion","אריה"],["Elephant","פיל"],["Fish","דג"],["Bird","ציפור"],["Horse","סוס"],["Monkey","קוף"],["Bear","דוב"],["Rabbit","ארנב"],["Apple","תפוח"],["Banana","בננה"],["Bread","לחם"],["Milk","חלב"],["Cheese","גבינה"],["Egg","ביצה"],["Cake","עוגה"],["Water","מים"],["Ice cream","גלידה"],["Pizza","פיצה"],["Red","אדום"],["Blue","כחול"],["Green","ירוק"],["Yellow","צהוב"],["Orange","כתום"],["Purple","סגול"],["Black","שחור"],["White","לבן"],["Brown","חום"],["One","אחת"],["Two","שתיים"],["Three","שלוש"],["Four","ארבע"],["Five","חמש"],["Six","שש"],["Seven","שבע"],["Eight","שמונה"],["Nine","תשע"],["Ten","עשר"],["Mother","אמא"],["Father","אבא"],["Brother","אח"],["Sister","אחות"],["Baby","תינוק"],["Grandmother","סבתא"],["Grandfather","סבא"],["Family","משפחה"],["Sun","שמש"],["Moon","ירח"],["Star","כוכב"],["Tree","עץ"],["Flower","פרח"],["Rain","גשם"],["Cloud","ענן"],["Mountain","הר"],["Sea","ים"]];
+const extra=[
+ [['Launch','שיגור'],['Orbit','מסלול הקפה'],['Gravity','כבידה'],['Crew','צוות'],['Engine','מנוע'],['Planet','כוכב לכת'],['Surface','פני השטח'],['Signal','אות'],['Journey','מסע'],['Fuel','דלק'],['Shadow','צל'],['Distance','מרחק']],
+ [['Trajectory','מסלול תנועה'],['Eclipse','ליקוי'],['Thrust','דחף'],['Debris','שברים ופסולת'],['Altitude','גובה מעל פני הים'],['Propulsion','הנעה'],['Velocity','מהירות וקטורית'],['Constellation','קבוצת כוכבים'],['Payload','מטען ייעודי'],['Beacon','משואת איתות'],['Friction','חיכוך'],['Density','צפיפות']]
+];
+function random(seed){
+ let n=seed>>>0;
+ return max=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*max)};
+}
+function mix(a,r){
+ const b=a.slice();
+ for(let i=b.length-1;i>0;i--){const j=r(i+1);[b[i],b[j]]=[b[j],b[i]]}
+ return b;
+}
+const topics=['אנרגיה • חשבון','קשר • אנגלית','ניווט • סדרות'];
+function question(round,level,seed,slot){
+ const r=random(seed+3011*slot+12347*round+level*99991);
+ let prompt,answer,hint,why,choices;
+ if(round===0){
+  const x=2+r(8),y=2+r(8);
+  if(!level){
+   prompt='בספינה יש '+x+' סוללות. מצאנו עוד '+y+'. כמה יש עכשיו?';answer=x+y;
+   hint='מתחילים במספר הגדול וסופרים קדימה לפי המספר הקטן.';why=x+' + '+y+' = '+answer;
+  }else if(level===1){
+   prompt='יש '+x+' מנועים. כל מנוע צריך '+y+' תאי דלק. כמה תאים נביא?';answer=x*y;
+   hint='כשכל הקבוצות שוות אפשר להשתמש בכפל.';why=x+' × '+y+' = '+answer;
+  }else{
+   const pct=[15,25,35,45][r(4)],base=20*(3+r(18));
+   prompt='לחללית '+base+' ליטר דלק. השתמשנו ב־'+pct+'%. כמה ליטר נשארו?';answer=base*(100-pct)/100;
+   hint='חשבו כמה אחוזים נותרו מתוך 100 והכפילו בכמות ההתחלתית.';why='נותרו '+(100-pct)+'% מהדלק, כלומר '+answer+' ליטר.';
+  }
+ }else if(round===1){
+  const pool=level?extra[level-1]:words;
+  const pair=pool[(seed+slot)%pool.length];
+  prompt='איך אומרים ״'+pair[1]+'״ באנגלית?';answer=pair[0];
+  hint='המילה מתחילה באות '+answer[0]+' ומסתיימת באות '+answer.slice(-1)+'.';
+  why=answer+' — '+pair[1];
+  choices=mix(pool.filter(p=>p!==pair),r).slice(0,3).map(p=>p[0]);
+ }else{
+  const step=level===0?1+r(3):2+r(6),a=1+r(9);
+  const seq=[a];
+  for(let j=1;j<=4;j++)seq.push(seq[j-1]+step*(level===2?j:1));
+  answer=seq.pop();prompt='מה המספר הבא בסדרה? <br><bdi dir="ltr">'+seq.join(' , ')+' , ?</bdi>';
+  hint=level===2?'בדקו איך ההפרש משתנה בכל צעד.':'בדקו כמה מוסיפים בכל צעד.';
+  why=level===2?'הקפיצות גדלות ב־'+step+' בכל פעם. הפעם נוסיף '+(4*step)+' ונקבל '+answer+'.':'מוסיפים '+step+' בכל צעד ומקבלים '+answer+'.';
+ }
+ if(!choices)choices=mix([-2,-1,1,2,3,5,10].map(d=>answer+d).filter(v=>v>=0),r).slice(0,3);
+ return {prompt,answer,hint,why,choices:mix([...choices,answer],r)};
+}
+function dateSeed(d=new Date()){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+const solved=Array.from({length:54},(_,i)=>Math.floor(i/9));
+const turn=(state,m)=>CubeCore.apply(state,CubeCore.MOVES[m]);
+const solvedNow=state=>state.every((x,i)=>solved[i]===x);
+const main=document.querySelector('main'), key='lumocrew.family.1';
+const faces=['🦊','🐼','🐸','🐯','🐳','🦉'], levels=['מתחילים','מתקדמים','מומחים'];
+let saved={runs:0,best:0,days:[],matches:0,cubes:0},canSave=true;
+try{const v=JSON.parse(localStorage.getItem(key));if(v&&Array.isArray(v.days)&&['runs','best','matches','cubes'].every(k=>Number.isSafeInteger(v[k])))saved=v}catch{canSave=false}
+function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{canSave=false}}
+let team=[0,2],mode,seed,step,bank,review,points,feedback,hinted,active=false;
+const btn=(label,act,cls='primary')=>'<button class="'+cls+'" data-act="'+act+'">'+label+'</button>';
+const card=(icon,title,sub,act,bg='#e9e5ff')=>{
+ const link=act.startsWith('https://')||act.startsWith('./');
+ return (link?'<a target="_blank" rel="noopener noreferrer" href="'+act+'"':'<button data-act="'+act+'"')+' class="card"><i style="--bg:'+bg+'">'+icon+'</i><span>'+title+'<small>'+sub+'</small></span><b>'+(link?'↗':'←')+'</b>'+(link?'</a>':'</button>');
+};
+function render(html,panel=true){
+ const keepBoard=!!document.querySelector('#snake');
+ document.querySelector('#stats').textContent='✦  '+saved.runs+' משימות  ·  ההישגים שלי';
+ document.querySelector('#foot').textContent=canSave?'ההישגים המשפחתיים נשמרים בדפדפן הזה בלבד  ·  LumoCrew':'שמירה מקומית אינה זמינה כרגע. אפשר להמשיך לשחק.';
+ main.innerHTML=panel?'<section class="panel">'+html+'</section>':html;
+ if(!keepBoard||!document.querySelector('#snake')){main.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function home(){
+ active=false;
+ render('<section class="hero">'+document.querySelector('#art').innerHTML+
+ '<div class="tag">✦ &nbsp; משימה משפחתית &nbsp; · &nbsp; 2–6 שחקנים</div><h1>כל המשפחה <br>על סיפון אחד</h1><p>החללית מחכה לכם. פותרים חידות בתורות, כל אחד ברמה שלו, ואוספים יחד אנרגיה להמראה.</p>'+
+ btn('מרכיבים צוות &nbsp; ←','family')+'</section><div class="top"><h2>מה משחקים היום?</h2><small>לבד או יחד</small></div><div class="grid">'+
+ card('☀','האתגר היומי',saved.days.includes(dateSeed())?'הושלם היום · אפשר לתרגל שוב':'3 חידות לשחקן אחד','daily','#fff1bd')+
+ card('◈','מעבדת הקובייה','לפתור בסיבובים הפוכים','cube','#cdf5e9')+
+ card('Aa','זיכרון דו־לשוני','מחברים בין עברית לאנגלית','memory','#ffdfe8')+
+ card('🐍','נחש המספרים','אחד פותר, השני מנווט','snake','#dbf7c2')+
+ card('🐎','מרוץ החידות','תחרות ב־3 סבבים','race','#e5e6ff')+
+ card('✦','יומן המסע','ההישגים המשפחתיים שלכם','stats','#d3edff')+
+ '</div><div class="top"><h2>עוד עולמות לחקור</h2><small>נפתח בחלון חדש ↗</small></div><div class="grid">'+
+ card('∑','עולם הלמידה','הקלדה, מוזיקה, חשבון ועוד',location.protocol==='file:'?'https://emilion.co.il/_games/playandlearn/':'./learn/')+
+ card('▦','CubeSolve','מצלמה או הזנה ידנית. שכבה ראשונה בחינם, המשך בתשלום','https://qubik.preview.clientscenter.co.il/','#ffe6c7')+
+ card('✧','משחקי המשפחה','קטלוג המשחקים של משפחת האפרתי','https://emilion.co.il/_games/','#dceaff')+'</div>',false)
+}
+function setup(){
+ const daily=mode==='daily';
+ render('<h2>'+(daily?'אתגר היום':mode==='race'?'מרוץ החידות':'מי בצוות החללית?')+'</h2><p>'+(daily?'בחרו רמה. בכל יום מחכה סבב חדש.':mode==='race'?'בחרו רמה לכל רוכב. כל תשובה נכונה מקדמת את הסוס במשבצת. כל רוכב משחק שלוש פעמים.':'מעבירים את המכשיר בתום כל תור. לכל אחד שלוש חידות. בחרו רמה לכל שחקן.')+'</p>'+
+ team.map((l,i)=>'<div class="player"><span class="avatar">'+faces[i]+'</span><b>שחקן '+(i+1)+'</b><select aria-label="רמה לשחקן '+(i+1)+'" data-slot="'+i+'">'+levels.map((v,k)=>'<option value="'+k+'" '+(l===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>').join('')+
+ (daily?'':'<div class="row">'+(team.length<6?btn('＋ הוספת שחקן','add','soft'):'')+(team.length>2?btn('הסרת האחרון','remove','quiet'):'')+'</div>')+
+ '<div class="row">'+btn('מתחילים במשימה ←','start')+btn('חזרה','home','quiet')+'</div>')
+}
+function start(){
+ seed=mode==='daily'?dateSeed():Math.floor(Math.random()*1e8);
+ step=0;bank=[];review=[];points=team.map(()=>0);active=true;
+ for(let round=0;round<3;round++)team.forEach((l,i)=>bank.push({...question(round,l,seed,i),i,round}));
+ resetTurn()
+}
+function resetTurn(){feedback=null;hinted=false;quiz()}
+function quiz(){
+ const q=bank[step],total=bank.length;
+ render('<div class="row"><strong>'+faces[q.i]+' תור טייס '+(q.i+1)+' · '+levels[team[q.i]]+'</strong><small>חידה '+(step+1)+' מתוך '+total+'</small></div><div class="track">'+bank.map((_,i)=>'<i class="'+(i<step?'done':i===step?'on':'')+'"></i>').join('')+'</div>'+
+ '<div class="tag center">'+topics[q.round]+'</div><h2 class="big center">'+q.prompt+'</h2><div class="answers">'+q.choices.map((a,k)=>'<button data-act="pick:'+k+'" '+(feedback?'disabled':'')+' class="'+(!feedback?'':a===q.answer?'yes':k===feedback.k?'no':'')+'"><bdi>'+a+'</bdi>'+(feedback&&a===q.answer?' ✓':feedback&&k===feedback.k?' ✗':'')+'</button>').join('')+'</div>'+
+ (feedback?'<div class="feedback" role="status"><b>'+(feedback.ok?'יפה מאוד!':'התשובה היא '+q.answer+'. נחזור לזה ביחד בסוף.')+'</b><div><bdi>'+q.why+'</bdi></div></div>'+
+ btn(step+1===total?'סיום הסבב':team.length===1?'לחידה הבאה':'העבירו לטייס '+(bank[step+1].i+1)+' '+faces[bank[step+1].i],'next'):
+ hinted?'<div class="feedback">'+q.hint+'</div>':btn('צריכים רמז?','hint','soft'))+
+ '<div class="row"><b>⚡ '+points.reduce((a,b)=>a+b,0)+' / '+total*10+'</b>'+btn('יציאה','home','quiet')+'</div><small>תשובה נכונה מעניקה 10 יחידות אנרגיה, עם רמז 5.</small>')
+}
+function finish(){
+ active=false;saved.runs++;
+ const energy=points.reduce((a,b)=>a+b,0),max=bank.length*10;
+ saved.best=Math.max(saved.best,Math.round(energy*100/max));
+ if(mode==='daily'&&!saved.days.includes(seed))saved.days=[...saved.days,seed].slice(-365);
+ persist();
+ render('<h2>'+(review.length?'סיימנו את הסבב!':'🚀 המראנו יחד!')+'</h2><p>אספתם '+energy+' מתוך '+max+' יחידות אנרגיה. '+(review.length?'אפשר לתקן עכשיו את מה שפספסנו.':'עניתם נכון על כל החידות.')+'</p>'+
+ points.map((p,i)=>'<div class="row"><b>'+faces[i]+' טייס '+(i+1)+'</b><span>'+p+' / 30 ⚡</span></div>').join('')+
+ '<div class="row">'+(review.length?btn('תרגול חוזר ('+review.length+')','retry'):btn('עוד משימה','setup'))+btn('לעמוד הבית','home','quiet')+'</div>')
+}
+function retry(error=false){
+ const q=review[0];
+ if(!q){active=false;render('<h2>🚀 מוכנים להמראה!</h2><p>חזרתם על כל החידות והצלחתם לפתור אותן. הניקוד המקורי נשמר.</p>'+btn('חזרה הביתה','home'));return}
+ active=true;
+ render('<div class="tag">'+faces[q.i]+' טייס '+(q.i+1)+' · תרגול ללא ניקוד</div><h2>'+q.prompt+'</h2><div class="answers">'+q.choices.map((v,i)=>btn(v,'again:'+i,'soft')).join('')+'</div>'+(error?'<p>ננסה שוב. '+q.hint+'</p>':'')+btn('יציאה','home','quiet'))
+}
+// Rework of _games/9/snake.js. One deliberate move per input.
+let snake,food,target,fruit,notice;
+const dirs=[[0,-1],[-1,0],[1,0],[0,1]];
+function spawnFood(){
+ const r=random(Math.random()*1e9);
+ const free=mix(Array.from({length:81},(_,i)=>i).filter(i=>!snake.includes(i)),r);
+ const a=1+r(8),b=1+r(8);
+ target={a,b,sum:a+b};
+ food=mix([a+b,a+b+1,a+b-1],r).map((v,i)=>({v,pos:free[i]}))
+}
+function snakeStart(){
+ snake=[40,39,38];fruit=0;notice='';active=true;spawnFood();snakeDraw()
+}
+function snakeStep(d){
+ if(!active||!document.querySelector('#snake'))return;
+ const [dx,dy]=dirs[d],x=snake[0]%9+dx,y=Math.floor(snake[0]/9)+dy,pos=x+9*y;
+ const item=food.find(f=>f.pos===pos),grow=item&&item.v===target.sum;
+ if(x<0||x>8||y<0||y>8||snake.slice(0,grow?snake.length:-1).includes(pos)){
+ notice='הדרך חסומה. נסו כיוון אחר או התחילו מחדש.';snakeDraw();return
+ }
+ snake.unshift(pos);
+ if(!grow)snake.pop();
+ notice='';
+ if(item){
+  if(grow){
+   fruit++;notice='נכון! עכשיו מתחלפים.';
+   if(fruit===5){active=false;saved.snakes=(saved.snakes||0)+1;persist()}
+   else spawnFood()
+  }else{
+   notice='כמעט! התחילו ב־'+target.a+' והתקדמו עוד '+target.b+' צעדים.';
+   food=food.filter(f=>f!==item)
+  }
+ }
+ snakeDraw()
+}
+function snakeDraw(){
+ if(!active){render('<h2>אספתם חמישה פירות!</h2><p>הצלחתם לכוון את הנחש ולפתור יחד את כל התרגילים.</p><div class="row">'+btn('עוד סיבוב','snake')+btn('חזרה','home','quiet')+'</div>');return}
+ let grid='';
+ for(let i=0;i<81;i++){
+ const f=food.find(v=>v.pos===i);
+ grid+='<span style="background:'+(snake[0]===i?'#dfef65':snake.includes(i)?'#65e1bc':f?'#ffcc98':'#26365b')+'">'+(snake[0]===i?'••':f?f.v:'')+'</span>'
+ }
+ render('<div class="row"><h2>נחש המספרים</h2><b>'+fruit+' / 5</b></div><p>אחד מחשב והשני מנווט לתשובה. זזים צעד בכל לחיצה או החלקה. אחרי כל פרי מחליפים תפקידים.</p><h2 dir="ltr" class="center">'+target.a+' + '+target.b+' = ?</h2><div id="snake" dir="ltr">'+grid+'</div><div class="row" dir="ltr">'+[1,0,3,2].map(i=>btn(['↑','←','→','↓'][i],'walk:'+i,'soft')).join('')+'</div><div role="status" class="center">'+notice+'</div><div class="row">'+btn('התחלה מחדש','snake','quiet')+btn('חזרה','home','quiet')+'</div>')
+}
+document.addEventListener('keydown',e=>{
+ const k=['ArrowUp','ArrowLeft','ArrowRight','ArrowDown'].indexOf(e.key);
+ if(k>=0&&document.querySelector('#snake')){e.preventDefault();if(!e.repeat)snakeStep(k)}
+});
+let origin;
+document.addEventListener('pointerdown',e=>{origin=e.target.closest('#snake')?[e.clientX,e.clientY]:null});
+document.addEventListener('pointerup',e=>{
+ if(!origin)return;
+ const dx=e.clientX-origin[0],dy=e.clientY-origin[1];origin=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>16)snakeStep(Math.abs(dx)>Math.abs(dy)?dx<0?1:2:dy<0?0:3)
+});
+// _games/8 — all horses receive equal turns. No timer or random finish.
+let racePoints,raceQ,raceStep,raceResult,raceSeed;
+function beginRace(){
+ racePoints=team.map(()=>0);raceSeed=Math.floor(Math.random()*1e8);
+ raceStep=0;active=true;raceNext()
+}
+function raceNext(){
+ const i=raceStep%team.length;
+ raceQ=question(Math.floor(raceStep/team.length),team[i],raceSeed,i);raceResult=null;raceDraw()
+}
+function raceDraw(){
+ const i=raceStep%team.length,over=raceStep===team.length*3;
+ const lanes=racePoints.map((n,k)=>'<div class="lane">'+faces[k]+'<span><i style="left:'+n*30+'%">🐎</i></span><b>'+n+'</b></div>').join('');
+ if(over){
+ active=false;saved.races=(saved.races||0)+1;persist();
+ const best=Math.max(...racePoints),leaders=faces.slice(0,team.length).filter((v,k)=>racePoints[k]===best);
+ render('<h2>סיום המרוץ</h2>'+lanes+'<h2>'+(leaders.length===team.length?'תיקו!':'במקום הראשון '+leaders.join(' '))+'</h2><div class="row">'+btn('מרוץ נוסף','start')+btn('חזרה','home','quiet')+'</div>');return
+ }
+ render('<div class="row"><h2>מרוץ החידות</h2><b>תור '+faces[i]+' · סבב '+(Math.floor(raceStep/team.length)+1)+' / 3</b></div>'+lanes+'<h2 class="center">'+raceQ.prompt+'</h2>'+
+ (raceResult===null?'<div class="answers">'+raceQ.choices.map((v,j)=>btn(v,'gallop:'+j,'soft')).join('')+'</div>':'<div class="feedback">'+(raceResult?'הסוס התקדם! ':'התשובה היא '+raceQ.answer+'. ')+'<bdi>'+raceQ.why+'</bdi></div>'+btn(raceStep+1===team.length*3?'לתוצאות':'לתור הבא','raceNext'))+btn('יציאה','home','quiet'))
+}
+let cards,open,found,attempts;
+function memory(){
+ const r=random(Math.random()*1e9);
+ cards=mix(mix(words,r).slice(0,6).flatMap((pair,id)=>pair.map(label=>({id,label}))),r);
+ open=[];found=[];attempts=0;active=true;drawMemory()
+}
+function drawMemory(){
+ const win=found.length===6;
+ if(win&&active){active=false;saved.matches++;persist()}
+ render('<div class="row"><h2>זיכרון דו־לשוני</h2><b>'+found.length+' / 6 זוגות</b></div><p>חפשו מילה באנגלית ואת התרגום שלה. אם לא מצאתם זוג, לחצו על קלף חדש כדי להמשיך.</p><div class="board" style="grid-template-columns:repeat(3,1fr)">'+cards.map((c,i)=>{
+ const match=found.includes(c.id),visible=match||open.includes(i);
+ return '<button style="font-size:clamp(14px,3vw,21px);overflow-wrap:anywhere" data-act="flip:'+i+'" '+(visible?'disabled':'aria-label="קלף '+(i+1)+'"')+' class="'+(match?'found':visible?'lit':'')+'">'+(visible?c.label:'✦')+'</button>'}).join('')+'</div><div class="row"><b>'+(win?'מצאתם את הכול! ':'')+attempts+' ניסיונות</b>'+(win?btn('מילים חדשות','memory'):'')+btn('חזרה','home','quiet')+'</div>')
+}
+const palette=['#fffaf1','#fa675d','#40d5a2','#ffdc4a','#ff952f','#508bf8'], moves=['R',"R'",'U',"U'",'F',"F'"];
+let state,path,historyMoves,degree;
+function cube(n){
+ degree=n;path=[];historyMoves=[];state=solved.slice();
+ for(let j=0;j<n;j++){
+ const valid=moves.filter(m=>!j||m[0]!==path[j-1][0]);
+ const m=valid[Math.floor(Math.random()*valid.length)];
+ path.push(m);state=turn(state,m)
+ }
+ active=true;drawCube()
+}
+function drawCube(hint=false){
+ const win=solvedNow(state);
+ if(win&&active){active=false;saved.cubes++;persist()}
+ const face=(f,tf)=>'<g transform="'+tf+'">'+state.slice(f*9,f*9+9).map((v,i)=>'<rect x="'+(i%3*32)+'" y="'+(Math.floor(i/3)*32)+'" width="31" height="31" rx="4" stroke="#1a2145" stroke-width="2" fill="'+palette[v]+'"/>').join('')+'</g>';
+ const next=CubeCore.inverse([...path,...historyMoves].at(-1));
+ render('<div class="row"><h2>מעבדת הקובייה</h2><b>שלב '+degree+' / 5</b></div><p>החזירו את הקובייה למצב אחיד. קראו את הערבוב משמאל לימין והתחילו לבטל מהסוף.</p><div class="center">ערבוב &nbsp; <bdi dir="ltr">'+path.join(' → ')+'</bdi></div>'+
+ '<svg viewBox="0 0 240 204" style="display:block;width:min(240px,80%);margin:12px auto" role="img" aria-label="קובייה בתצוגת שלוש פאות">'+face(0,'matrix(.9 .42 -.9 .42 120 10)')+face(2,'matrix(.9 .42 0 1 33.6 50.3)')+face(1,'matrix(.9 -.42 0 1 120 90.6)')+'</svg>'+
+ (win?'<div class="feedback">כל הכבוד! פתרתם ב־'+historyMoves.length+' מהלכים.</div>'+btn(degree<5?'לשלב הבא':'מתחילים מחדש','cube:'+ (degree%5+1)):
+ '<div dir="ltr" class="answers" style="grid-template-columns:repeat(3,1fr)">'+[0,2,4,1,3,5].map(i=>btn(moves[i],'move:'+i,'soft')).join('')+'</div><p>R ימין · U למעלה · F קדימה. סיבוב עם כיוון השעון כשמביטים ישירות בפאה. גרש מסמן כיוון הפוך.</p>'+
+ '<div class="row">'+btn('רמז','cubehint','soft')+(historyMoves.length?btn('ביטול מהלך','undo','quiet'):'')+'</div>'+(hint?'<p>לביטול הסיבוב האחרון בחרו <bdi dir="ltr">'+next+'</bdi></p>':''))+
+ '<div class="row">'+btn('חזרה','home','quiet')+'<a class="quiet" target="_blank" rel="noopener noreferrer" href="https://qubik.preview.clientscenter.co.il/">CubeSolve ↗ שכבה ראשונה חינם, השאר בתשלום</a></div>')
+}
+function stats(){
+ render('<h2>יומן מסע משפחתי</h2>'+[['משימות שהסתיימו',saved.runs],['שיא אנרגיה יחסי',saved.best+'%'],['ימים באתגר היומי (עד 365)',saved.days.length],['משחקי זיכרון שהושלמו',saved.matches],['קוביות שנפתרו',saved.cubes],['מרוצים שהושלמו',Number(saved.races)||0],['מסלולי נחש שהושלמו',Number(saved.snakes)||0]].map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('')+btn('חזרה למשחקים','home'))
+}
+document.addEventListener('change',e=>{if(e.target.matches('select[data-slot]'))team[+e.target.dataset.slot]=+e.target.value});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+ const [act,value]=el.dataset.act.split(':'),n=Number(value);
+ if(['home','stats'].includes(act)&&active){
+ if(!confirm('לצאת מהמשחק? הסבב הנוכחי לא יישמר.'))return;active=false}
+ switch(act){
+ case 'home':home();break;
+ case 'stats':stats();break;
+ case 'snake':snakeStart();break;
+ case 'walk':snakeStep(n);break;
+ case 'gallop':if(raceResult===null){raceResult=raceQ.choices[n]===raceQ.answer;if(raceResult)racePoints[raceStep%team.length]++;raceDraw()}break;
+ case 'raceNext':raceStep++;raceNext();break;
+ case 'race':case 'daily':case 'family':mode=act;team=act==='daily'?[1]:[0,2];setup();break;
+ case 'add':team.push(1);setup();break;
+ case 'remove':team.pop();setup();break;
+ case 'setup':setup();break;
+ case 'start':if(mode==='race')beginRace();else start();break;
+ case 'hint':hinted=true;quiz();break;
+ case 'pick':{
+ if(feedback)return;
+ const q=bank[step],ok=q.choices[n]===q.answer;
+ feedback={k:n,ok};if(ok)points[q.i]+=hinted?5:10;else review.push(q);quiz();break}
+ case 'next':if(feedback){if(++step===bank.length)finish();else resetTurn()}break;
+ case 'retry':retry();break;
+ case 'again':{const ok=review[0].choices[n]===review[0].answer;if(ok)review.shift();retry(!ok);break}
+ case 'memory':memory();break;
+ case 'flip':
+ if(open.length===2)open=[];
+ open.push(n);
+ if(open.length===2){attempts++;if(cards[open[0]].id===cards[n].id){found.push(cards[n].id);open=[]}}
+ drawMemory();break;
+ case 'cube':cube(n||1);break;
+ case 'move':{
+ const m=moves[n];state=turn(state,m);
+ if(historyMoves.at(-1)===CubeCore.inverse(m))historyMoves.pop();else historyMoves.push(m);
+ drawCube();break}
+ case 'undo':state=turn(state,CubeCore.inverse(historyMoves.pop()));drawCube();break;
+ case 'cubehint':drawCube(true);break;
+ }
+});
+home();
+</script></html>

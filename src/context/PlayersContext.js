@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  firebaseEnabled,
+  firebaseEnabled as configured,
   publishPresence,
   touchPresence,
   clearPresence,
@@ -9,6 +9,8 @@ import {
   subscribePlayers,
 } from '../services/onlineSync';
 
+// Family pilot keeps all profiles on this device.
+const firebaseEnabled = configured && process.env.REACT_APP_PUBLIC_RANKING === 'true';
 const PlayersContext = createContext(null);
 const STORAGE_KEY = 'learn-he-players-v2';
 
@@ -77,6 +79,7 @@ export function PlayersProvider({ children }) {
   }, []);
 
   const removePlayer = useCallback((id) => {
+    try { localStorage.removeItem('learn-he-progress-v1:' + id); } catch { /* storage unavailable */ }
     setState((s) => {
       const players = s.players.filter((p) => p.id !== id);
       const currentId = s.currentId === id ? players[0]?.id || null : s.currentId;
