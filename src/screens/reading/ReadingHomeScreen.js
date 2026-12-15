@@ -1,3 +1,4 @@
+import { usePlayers } from '../../context/PlayersContext';
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
@@ -55,8 +56,9 @@ const Tip = styled.div`
 
 export default function ReadingHomeScreen() {
   const { navigate } = useApp();
-  const [name, setName] = useState(getPlayerName());
-  const savedName = getPlayerName();
+  const { currentPlayer } = usePlayers();
+  const savedName = currentPlayer?.name || getPlayerName();
+  const [name, setName] = useState(savedName);
   const totalStars = getTotalStars();
 
   const start = () => {
@@ -82,7 +84,7 @@ export default function ReadingHomeScreen() {
         </Welcome>
       )}
 
-      <div style={{ width: '100%', textAlign: 'right' }}>
+      {!currentPlayer && <div style={{ width: '100%', textAlign: 'right' }}>
         <label style={{ fontWeight: 700, display: 'block', marginBottom: 6 }}>מה שמך? 👤</label>
         <Input
           value={name}
@@ -91,7 +93,7 @@ export default function ReadingHomeScreen() {
           placeholder="הקלד את שמך כאן..."
           autoFocus
         />
-      </div>
+      </div>}
 
       <Button onClick={start} disabled={!name.trim()} style={{ width: '100%' }}>
         🚀 התחל לשחק

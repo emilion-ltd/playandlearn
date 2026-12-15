@@ -15,7 +15,11 @@ function loadProgress(key) {
 
 export function AppProvider({ children, playerId }) {
   // ניווט מבוסס מצב (stack) ללא תלות חיצונית
-  const [stack, setStack] = useState([{ screen: 'home', params: {} }]);
+  const [stack, setStack] = useState(() => {
+    const route = new URLSearchParams(window.location.search).get('game');
+    const allowed = ['typing-home', 'math', 'english', 'science', 'music-home', 'letters', 'reading-home', 'art'];
+    return [{screen: allowed.includes(route) ? route : 'home', params: {}}];
+  });
   // Keep unassigned legacy scores intact instead of attributing them to a child.
   const storageKey = STORAGE_KEY + ':' + playerId;
   const [progress, setProgress] = useState(() => loadProgress(storageKey));
@@ -39,6 +43,7 @@ export function AppProvider({ children, playerId }) {
   }, []);
 
   const goHome = useCallback(() => {
+    if (process.env.REACT_APP_CREW_HOME) { window.location.assign(process.env.REACT_APP_CREW_HOME); return; }
     setStack([{ screen: 'home', params: {} }]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);

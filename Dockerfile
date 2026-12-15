@@ -11,6 +11,6 @@ RUN npm run build
 
 FROM nginx:stable-alpine
 COPY --from=build /app/build/ /usr/share/nginx/html/learn/
-COPY crew/index.html /usr/share/nginx/html/index.html
+COPY crew/index.html crew/hub.js crew/lessons.js crew/hub.css /usr/share/nginx/html/
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1

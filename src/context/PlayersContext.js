@@ -34,6 +34,9 @@ function load() {
   } catch {
     /* ignore */
   }
+  if (process.env.REACT_APP_CREW_HOME) {
+    return {players:[{id:'starter', name:'כוכב ראשון', emoji:'🦊', points:0, records:{}, level:0, log:[]}], currentId:'starter'};
+  }
   return { players: [], currentId: null };
 }
 
@@ -68,7 +71,7 @@ export function PlayersProvider({ children }) {
   const addPlayer = useCallback((name, emoji) => {
     const id = newId();
     setState((s) => ({
-      players: [...s.players, { id, name: name.trim() || 'שחקן', emoji: emoji || '🦊', points: 0, records: {} }],
+      ...s, players: [...s.players, { id, name: name.trim() || 'שחקן', emoji: emoji || '🦊', points: 0, records: {} }],
       currentId: id,
     }));
     return id;
@@ -83,7 +86,7 @@ export function PlayersProvider({ children }) {
     setState((s) => {
       const players = s.players.filter((p) => p.id !== id);
       const currentId = s.currentId === id ? players[0]?.id || null : s.currentId;
-      return { players, currentId };
+      return { ...s, players, currentId };
     });
   }, []);
 
@@ -129,6 +132,7 @@ export function PlayersProvider({ children }) {
       if (!gameId || typeof score !== 'number' || Number.isNaN(score)) {
         return { isRecord: false, isGlobalRecord: false, prevBest: 0, best: 0 };
       }
+      const at = Date.now();
       let result = { isRecord: false, isGlobalRecord: false, prevBest: 0, best: score };
       setState((s) => {
         if (!s.currentId) return s;
@@ -147,6 +151,7 @@ export function PlayersProvider({ children }) {
           };
           return {
             ...p,
+            log: [...(p.log || []), {game: gameId, score, at, level: p.level || 0, detail: gameId === 'typing' ? 'מילים בדקה' : ''}].slice(-300),
             points: (p.points || 0) + score,
             records: { ...p.records, [gameId]: best },
           };
