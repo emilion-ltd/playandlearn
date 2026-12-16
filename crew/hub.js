@@ -12,8 +12,8 @@ function newMember(name,emoji,level){return {id:'p_'+Date.now()+'_'+Math.random(
 if(!data.players.length)data.players.push(newMember('כוכב ראשון',icons[0],0));
 function me(){return data.players.find(p=>p.id===data.currentId)||data.players[0]}
 data.currentId=me().id;
-function saveProfiles(){try{localStorage.setItem(profileKey,JSON.stringify(data))}catch{canSave=false}}
-saveProfiles();
+function saveProfiles(initial=false){try{localStorage.setItem(profileKey,JSON.stringify(data));if(!initial)familyCloud.schedule()}catch{canSave=false}}
+saveProfiles(true);
 const levelOf=p=>[0,1,2].includes(p.level)?p.level:0;
 const historyOf=p=>Array.isArray(p.log)?p.log:[];
 const xp=p=>Number(p.points)||0;
@@ -21,7 +21,7 @@ function award(p,game,score,detail='',level=levelOf(p)){
  if(!p)return;
  const n=Math.max(0,Math.round(score));
  p.points=xp(p)+n;p.records={...p.records,[game]:Math.max(p.records?.[game]||0,n)};
- p.log=[...historyOf(p),{game,score:n,at:Date.now(),detail,level}].slice(-300);saveProfiles()
+ p.log=[...historyOf(p),{uid:globalThis.crypto?.randomUUID?.(),game,score:n,at:Date.now(),detail,level}].slice(-300);saveProfiles()
 }
 const navBack=()=>btn('חזרה לבית','home','quiet');
 const showName=p=>esc(p.emoji)+' '+esc(p.name);
@@ -43,7 +43,8 @@ async function sendScore(copy){
  }catch(err){if(err.name!=='AbortError')notice.innerHTML='<textarea readonly aria-label="הודעה להעתקה">'+esc(msg)+'</textarea>'}
 }
 function profiles(){
- render('<div class="row"><h2>הצוות שלנו</h2>'+navBack()+'</div><p>בוחרים מי משחק עכשיו. השמות והתוצאות נשמרים במכשיר הזה. השתמשו בכינויים.</p>'+
+ render('<div class="row"><h2>הצוות שלנו</h2>'+navBack()+'</div><p>בוחרים מי משחק עכשיו. אפשר לחבר את המשפחה לענן. השתמשו בכינויים.</p>'+
+ btn(familyCloud.connected()?'☁ ניהול הסנכרון':'☁ חשבון הורה וסנכרון','cloud','soft')+
  '<form id="groupForm" class="row"><input name="group" aria-label="שם המשפחה או הקבוצה" maxlength="24" required value="'+groupName()+'"><button class="soft">שמירת שם הצוות</button></form>'+
  data.players.map((p,i)=>'<div class="member '+(p===me()?'current':'')+'">'+btn(showName(p)+'<small>'+levels[levelOf(p)]+' · '+xp(p)+' נק׳'+(p===me()?' · משחק עכשיו':'')+'</small>','choose:'+i,'memberName')+btn('עריכה','edit:'+i,'quiet')+'</div>').join('')+
  '<div class="row">'+btn('＋ הוספת שחקן','newPlayer')+btn('להתקדמות','stats','soft')+'</div><p id="formNote" role="status"></p>')
@@ -51,7 +52,7 @@ function profiles(){
 function editPlayer(i){
  const p=data.players[i];
  render('<h2>'+(p?'עריכת שחקן':'שחקן חדש')+'</h2><form id="memberForm" data-index="'+i+'"><label>כינוי<input name="nick" maxlength="18" autocomplete="off" required value="'+esc(p?.name||'')+'" placeholder="בלי שם מלא"></label><p>בחרו דמות</p><div class="avatars">'+[...new Set([...icons,...(p?[p.emoji]:[])])].map(ic=>'<label><input type="radio" name="icon" value="'+esc(ic)+'" '+(ic===(p?.emoji||icons[data.players.length%icons.length])?'checked':'')+'><span>'+esc(ic)+'</span></label>').join('')+'</div><label>רמת משחק <select name="level">'+levelOptions(levelOf(p||{}))+'</select></label><p id="formNote" role="status"></p><div class="row"><button class="primary">שמירה ובחירה</button><button type="button" class="quiet" data-act="profiles">ביטול</button></div></form>'+
- (p&&data.players.length>1?btn('מחיקת שחקן מהמכשיר','delete:'+i,'quiet'):''))
+ (p&&data.players.length>1?btn('מחיקת שחקן מהצוות','delete:'+i,'quiet'):''))
 }
 function levelOptions(l){return levels.map((v,k)=>'<option value="'+k+'" '+(l===k?'selected':'')+'>'+v+'</option>').join('')}
 document.addEventListener('submit',e=>{
@@ -65,7 +66,7 @@ document.addEventListener('submit',e=>{
  data.currentId=p.id;saveProfiles();home()
 });
 function removeMember(i){
- const p=data.players[i];if(!p||data.players.length<2||!confirm('למחוק את '+p.name+' ואת התוצאות האישיות מהמכשיר? אין אפשרות לשחזר.'))return;
+ const p=data.players[i];if(!p||data.players.length<2||!confirm('למחוק את '+p.name+' ואת התוצאות האישיות מהצוות ומכל המכשירים המסונכרנים? אין אפשרות לשחזר.'))return;
  data.players.splice(i,1);data.currentId=me().id;
  try{for(const base of ['learn-he-progress-v1','learn-he-mobile-best','reading-playerName','reading-character','reading-totalStars','reading-completedQuestions','reading-bestTime'])localStorage.removeItem(base+':'+p.id)}catch{}
  saveProfiles();profiles()
@@ -140,7 +141,7 @@ function home(){
  render('<section class="hero">'+document.querySelector('#art').innerHTML+
  '<div class="tag">✦ &nbsp; המסלול היומי שלי &nbsp; · &nbsp; '+finished+' מתוך 3</div><h1>'+(next?'מה נגלה היום?':'המסלול הושלם!')+'</h1><p>'+(next?'מתחילים ב'+titles[next]+' וממשיכים בקצב שלכם.':'מחר יחכה כאן מסלול חדש. אפשר לשחק יחד כבר עכשיו.')+'</p>'+
  btn(next?'קדימה ל'+titles[next]+' &nbsp; ←':'למשימה משפחתית ←',next||'family')+'</section>'+
- '<div class="steps">'+plan.map((g,i)=>btn('<i>'+(tod.some(e=>e.game===g)?'✓':i+1)+'</i>'+titles[g],g,tod.some(e=>e.game===g)?'reached':'')).join('')+'</div>'+
+ '<div style="text-align:center;margin:10px"><button class="quiet" data-act="cloud" style="font-size:15px">☁ <span id="syncBadge">'+(familyCloud.connected()?familyCloud.badge():'חשבון הורה · חיבור מכשיר נוסף')+'</span></button></div><div class="steps">'+plan.map((g,i)=>btn('<i>'+(tod.some(e=>e.game===g)?'✓':i+1)+'</i>'+titles[g],g,tod.some(e=>e.game===g)?'reached':'')).join('')+'</div>'+
  '<div class="top"><h2>מה לומדים ומשחקים?</h2>'+btn('כל התוצאות ←','stats','quiet')+'</div><div id="catalog">'+catalog()+'</div>'+
  '<div class="crewStrip"><div><h2>'+groupName()+' · '+sumPoints()+' נק׳</h2><p>המשימה השבועית שלנו היא לחקור חמישה תחומים. הגענו ל־'+Math.min(5,touched)+' מתוך 5 בשבעת הימים האחרונים.</p></div>'+btn('מתחרים במשפחה אחרת ←','family')+'</div>'+
  '<details><summary>כלים ומשחקים נוספים ↗</summary><div class="grid">'+card('▦','CubeSolve','מצלמה או הזנה ידנית. שכבה ראשונה בחינם, המשך בתשלום','https://qubik.preview.clientscenter.co.il/')+card('✧','המשחקים הוותיקים','הקטלוג של משפחת האפרתי','https://emilion.co.il/_games/')+'</div></details>',false)

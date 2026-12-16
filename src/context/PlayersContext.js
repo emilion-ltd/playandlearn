@@ -9,7 +9,7 @@ import {
   subscribePlayers,
 } from '../services/onlineSync';
 
-// Family pilot keeps all profiles on this device.
+// Public ranking stays separate from private family sync.
 const firebaseEnabled = configured && process.env.REACT_APP_PUBLIC_RANKING === 'true';
 const PlayersContext = createContext(null);
 const STORAGE_KEY = 'learn-he-players-v2';
@@ -51,6 +51,13 @@ export function PlayersProvider({ children }) {
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const [remotePlayers, setRemotePlayers] = useState([]);
   const globalRecordsRef = useRef({});
+  useEffect(() => {
+    const changed = e => {
+      if (e.key === STORAGE_KEY || (e.key === 'crew.family.sync.1' && (!e.oldValue || !e.newValue))) window.location.reload();
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, []);
 
   useEffect(() => {
     try {
@@ -151,7 +158,7 @@ export function PlayersProvider({ children }) {
           };
           return {
             ...p,
-            log: [...(p.log || []), {game: gameId, score, at, level: p.level || 0, detail: gameId === 'typing' ? 'מילים בדקה' : ''}].slice(-300),
+            log: [...(p.log || []), {uid: window.crypto?.randomUUID?.(), game: gameId, score, at, level: p.level || 0, detail: gameId === 'typing' ? 'מילים בדקה' : ''}].slice(-300),
             points: (p.points || 0) + score,
             records: { ...p.records, [gameId]: best },
           };

@@ -149,7 +149,7 @@ function render(html,panel=true){
  const keepBoard=!!document.querySelector('#snake');
  document.querySelector('#stats').textContent='✦ '+xp(me())+' נק׳ · התקדמות';
  document.querySelector('#who').textContent=me().emoji+' '+me().name+' ▾';
- document.querySelector('#foot').textContent=canSave?'ההישגים המשפחתיים נשמרים בדפדפן הזה בלבד  ·  LumoCrew':'שמירה מקומית אינה זמינה כרגע. אפשר להמשיך לשחק.';
+ document.querySelector('#foot').textContent=canSave?(familyCloud.connected()?'☁ חשבון משפחתי מחובר · LumoCrew':'שמירה מקומית בדפדפן · LumoCrew'):'שמירה מקומית אינה זמינה כרגע. אפשר להמשיך לשחק.';
  main.innerHTML=panel?'<section class="panel">'+html+'</section>':html;
  if(!keepBoard||!document.querySelector('#snake')){main.focus({preventScroll:true});window.scrollTo(0,0)}
 }
@@ -311,6 +311,8 @@ document.addEventListener('click',e=>{
  if(['home','stats','profiles','person'].includes(act)&&active){
  if(!confirm('לצאת מהמשחק? הסבב הנוכחי לא יישמר.'))return;active=false}
  if(['home','stats','profiles','person'].includes(act)){playToken++;window.speechSynthesis?.cancel()}
+ if(['cloud','syncNow','prepare','connect','createCloud','unlink','eraseCloud'].includes(act)){familyCloud.action(act);return}
+ familyCloud.leave();
  switch(act){
  case 'filter':selectedTab=filters[n];document.querySelector('#catalog').innerHTML=catalog();break;
  case 'profiles':profiles();break;
@@ -370,6 +372,7 @@ document.addEventListener('click',e=>{
 });
 </script>
 <script src="./hub.js"></script>
+<script src="./cloud.js"></script>
 <script src="./lessons.js"></script>
 <script>
 function enter(){
@@ -378,12 +381,13 @@ function enter(){
  if(hash&&window.history)window.history.replaceState(null,'',location.pathname);
  if(invite)joinGame('family',invite);
  else if(hash==='#daily')joinGame('daily');
+ else if(hash==='#cloud')familyCloud.action('cloud');
  else if(hash==='#profiles')profiles();
  else if(hash==='#stats')stats();
  else if(/^#(letters|spell|story|keys|band)$/.test(hash))lesson(hash.slice(1));
  else home()
 }
 window.addEventListener?.('pageshow',e=>{if(e.persisted)location.reload()});
-window.addEventListener?.('storage',e=>{if(e.key===profileKey&&!active)location.reload()});
+
 enter();
 </script></html>
