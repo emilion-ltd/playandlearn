@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  firebaseEnabled,
+  firebaseEnabled as configured,
   publishPresence,
   touchPresence,
   clearPresence,
@@ -9,6 +9,8 @@ import {
   subscribePlayers,
 } from '../services/onlineSync';
 
+// Public ranking stays separate from private family sync.
+const firebaseEnabled = configured && process.env.REACT_APP_PUBLIC_RANKING === 'true';
 const PlayersContext = createContext(null);
 const STORAGE_KEY = 'learn-he-players-v2';
 
@@ -32,6 +34,9 @@ function load() {
   } catch {
     /* ignore */
   }
+  if (process.env.REACT_APP_CREW_HOME) {
+    return {players:[{id:'starter', name:'כוכב ראשון', emoji:'🦊', points:0, records:{}, level:0, log:[]}], currentId:'starter'};
+  }
   return { players: [], currentId: null };
 }
 
@@ -46,6 +51,13 @@ export function PlayersProvider({ children }) {
   const [onlinePlayers, setOnlinePlayers] = useState([]);
   const [remotePlayers, setRemotePlayers] = useState([]);
   const globalRecordsRef = useRef({});
+  useEffect(() => {
+    const changed = e => {
+      if (e.key === STORAGE_KEY || (e.key === 'crew.family.sync.1' && (!e.oldValue || !e.newValue))) window.location.reload();
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, []);
 
   useEffect(() => {
     try {
@@ -66,7 +78,7 @@ export function PlayersProvider({ children }) {
   const addPlayer = useCallback((name, emoji) => {
     const id = newId();
     setState((s) => ({
-      players: [...s.players, { id, name: name.trim() || 'שחקן', emoji: emoji || '🦊', points: 0, records: {} }],
+      ...s, players: [...s.players, { id, name: name.trim() || 'שחקן', emoji: emoji || '🦊', points: 0, records: {} }],
       currentId: id,
     }));
     return id;
@@ -77,10 +89,11 @@ export function PlayersProvider({ children }) {
   }, []);
 
   const removePlayer = useCallback((id) => {
+    try { localStorage.removeItem('learn-he-progress-v1:' + id); } catch { /* storage unavailable */ }
     setState((s) => {
       const players = s.players.filter((p) => p.id !== id);
       const currentId = s.currentId === id ? players[0]?.id || null : s.currentId;
-      return { players, currentId };
+      return { ...s, players, currentId };
     });
   }, []);
 
@@ -126,6 +139,7 @@ export function PlayersProvider({ children }) {
       if (!gameId || typeof score !== 'number' || Number.isNaN(score)) {
         return { isRecord: false, isGlobalRecord: false, prevBest: 0, best: 0 };
       }
+      const at = Date.now();
       let result = { isRecord: false, isGlobalRecord: false, prevBest: 0, best: score };
       setState((s) => {
         if (!s.currentId) return s;
@@ -144,6 +158,7 @@ export function PlayersProvider({ children }) {
           };
           return {
             ...p,
+            log: [...(p.log || []), {uid: window.crypto?.randomUUID?.(), game: gameId, score, at, level: p.level || 0, detail: gameId === 'typing' ? 'מילים בדקה' : ''}].slice(-300),
             points: (p.points || 0) + score,
             records: { ...p.records, [gameId]: best },
           };

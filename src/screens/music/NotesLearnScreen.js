@@ -1,3 +1,4 @@
+import { usePlayers } from '../../context/PlayersContext';
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
@@ -38,6 +39,7 @@ const scaleIds = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
 const octaveNotes = notes.filter((n) => n.octave === 4 || n.id === 'C5');
 
 export default function NotesLearnScreen() {
+  const { submitScore } = usePlayers();
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState(false);
 
@@ -49,6 +51,7 @@ export default function NotesLearnScreen() {
         setIndex((i) => i + 1);
       } else {
         setDone(true);
+        submitScore('music', scaleIds.length * 10);
       }
     }
   };

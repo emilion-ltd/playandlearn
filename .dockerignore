@@ -1,0 +1,11 @@
+*
+!src/
+!src/**
+!public/
+!public/**
+!crew/
+!crew/**
+!package.json
+!package-lock.json
+**/.env*
+**/*.pem

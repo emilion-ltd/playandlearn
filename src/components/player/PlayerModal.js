@@ -124,11 +124,12 @@ export default function PlayerModal({ onClose, forceCreate = false }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && create()}
-              placeholder="איך קוראים לך?"
+              placeholder="כינוי בלבד, בלי שם מלא"
               autoFocus
             />
             <div style={{ display: 'flex', gap: '0.6rem', marginTop: '1rem', justifyContent: 'center' }}>
               <Button onClick={create} disabled={!name.trim()}>הצטרף למשחק 🚀</Button>
+              {!players.length && <Button $variant="ghost" onClick={onClose}>המשך כאורח</Button>}
               {players.length > 0 && (
                 <Button $variant="ghost" onClick={() => setCreating(false)}>ביטול</Button>
               )}

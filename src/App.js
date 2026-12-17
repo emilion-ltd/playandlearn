@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled, { createGlobalStyle, keyframes } from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AppProvider, useApp } from './context/AppContext';
@@ -230,20 +230,14 @@ function renderScreen(current) {
   }
 }
 
+const hub = process.env.REACT_APP_CREW_HOME;
 function AppInner() {
   const { current, canGoBack, goBack, goHome, navigate } = useApp();
-  const { currentPlayer, players } = usePlayers();
+  const { currentPlayer } = usePlayers();
   const [modal, setModal] = useState(false);
   const screenKey = current.screen + JSON.stringify(current.params);
 
-  // בכניסה ראשונה ללא שחקנים - פתיחת יצירת שחקן
-  const [askedOnce, setAskedOnce] = useState(false);
-  useEffect(() => {
-    if (players.length === 0 && !askedOnce) {
-      setModal(true);
-      setAskedOnce(true);
-    }
-  }, [players.length, askedOnce]);
+
 
   return (
     <>
@@ -254,18 +248,18 @@ function AppInner() {
       </Blobs>
       <Shell>
         <TopBar>
-          <Brand onClick={goHome}>
-            <img className="logo" src={`${process.env.PUBLIC_URL}/logo.png`} alt="עולם הלמידה" />
-            <span className="txt">עולם הלמידה</span>
+          <Brand as="button" style={{background:'none',border:0}} onClick={goHome} aria-label="חזרה למשחקים">
+            {hub ? <strong style={{color:"#5741cd",fontSize:"1.2rem"}} dir="ltr">✦ LumoCrew</strong> : <><img className="logo" src={`${process.env.PUBLIC_URL}/logo.png`} alt="עולם הלמידה" />
+            <span className="txt">עולם הלמידה</span></>}
           </Brand>
           <NavGroup>
             {canGoBack && <IconBtn onClick={goBack} title="חזרה">←</IconBtn>}
             <IconBtn onClick={goHome} title="בית"><Icon name="home" color={theme.colors.text} size={24} /></IconBtn>
-            <IconBtn onClick={() => navigate('records')} title="אלופים ושיאים"><Icon name="trophy" color={theme.colors.accent} size={24} /></IconBtn>
-            <PlayerChip onClick={() => setModal(true)}>
+            <IconBtn onClick={() => hub ? window.location.assign(hub+'#stats') : navigate('records')} title="התקדמות ושיתוף"><Icon name="trophy" color={theme.colors.accent} size={24} /></IconBtn>
+            <PlayerChip onClick={() => hub ? window.location.assign(hub+'#profiles') : setModal(true)}>
               <span className="av">{currentPlayer?.emoji || '👤'}</span>
               <span className="info">
-                <span className="nm">{currentPlayer?.name || 'התחבר'}</span>
+                <span className="nm">{currentPlayer?.name || 'בחירת שחקן'}</span>
                 <span className="pt">⭐ {currentPlayer?.points || 0}</span>
               </span>
             </PlayerChip>
@@ -284,7 +278,7 @@ function AppInner() {
           </Main>
         </AnimatePresence>
 
-        <Footer>
+        {hub ? <Footer><a href={hub}>כל המשחקים</a> · <a href={hub+'#stats'}>התקדמות ושיתוף</a> · <a href={hub+'#profiles'}>ניהול שחקנים</a></Footer> : <Footer>
           <div style={{ marginBottom: '1.4rem' }}>
             <ShareBar />
           </div>
@@ -298,7 +292,7 @@ function AppInner() {
             נבנה באהבה <span className="heart">♥</span> לילדים סקרנים · עולם הלמידה {new Date().getFullYear()}
           </div>
           <div className="rights">זכויות יוצרים © רומי &amp; עילי 2024</div>
-        </Footer>
+        </Footer>}
       </Shell>
 
       <PlayerModalRoot open={modal} onClose={() => setModal(false)} />
@@ -307,15 +301,19 @@ function AppInner() {
   );
 }
 
+function PlayerSession() {
+  const { currentPlayer } = usePlayers();
+  const id = currentPlayer?.id || 'guest';
+  return <AppProvider key={id} playerId={id}><AppInner /></AppProvider>;
+}
+
 export default function App() {
   return (
     <>
       <GlobalStyle />
-      <AppProvider>
-        <PlayersProvider>
-          <AppInner />
-        </PlayersProvider>
-      </AppProvider>
+      <PlayersProvider>
+        <PlayerSession />
+      </PlayersProvider>
     </>
   );
 }

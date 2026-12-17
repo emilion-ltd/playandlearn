@@ -1,10 +1,16 @@
 // ניהול התקדמות למשחק הקריאה ב-localStorage
+function scope(key) {
+  try {
+    const id = JSON.parse(localStorage.getItem('learn-he-players-v2'))?.currentId;
+    return id ? key + ':' + id : key;
+  } catch { return key; }
+}
 const KEYS = {
-  PLAYER_NAME: 'reading-playerName',
-  CHARACTER: 'reading-character',
-  TOTAL_STARS: 'reading-totalStars',
-  COMPLETED: 'reading-completedQuestions',
-  BEST_TIME: 'reading-bestTime',
+  get PLAYER_NAME() { return scope('reading-playerName'); },
+  get CHARACTER() { return scope('reading-character'); },
+  get TOTAL_STARS() { return scope('reading-totalStars'); },
+  get COMPLETED() { return scope('reading-completedQuestions'); },
+  get BEST_TIME() { return scope('reading-bestTime'); },
 };
 
 function read(key, fallback) {

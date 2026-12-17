@@ -8,7 +8,7 @@ import { mobileWords } from '../../data/typing/lessons';
 import { theme } from '../../theme';
 
 const GAME_SECONDS = 60;
-const BEST_KEY = 'learn-he-mobile-best';
+
 
 const Phone = styled.div`
   max-width: 380px;
@@ -105,12 +105,13 @@ function randWord(lang, prev) {
   return w;
 }
 
-function loadBest() {
+function loadBest(BEST_KEY) {
   return Number(localStorage.getItem(BEST_KEY) || 0);
 }
 
 export default function MobileTypingGame() {
-  const { submitScore } = usePlayers();
+  const { submitScore, currentPlayer } = usePlayers();
+  const BEST_KEY = 'learn-he-mobile-best:' + (currentPlayer?.id || 'guest');
   const [lang, setLang] = useState('he');
   const [phase, setPhase] = useState('ready'); // ready | playing | over
   const [word, setWord] = useState('');
@@ -121,7 +122,7 @@ export default function MobileTypingGame() {
   const [taps, setTaps] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_SECONDS);
   const [shake, setShake] = useState(false);
-  const [best, setBest] = useState(loadBest);
+  const [best, setBest] = useState(() => loadBest(BEST_KEY));
   const timerRef = useRef(null);
 
   const start = () => {

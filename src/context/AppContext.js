@@ -4,27 +4,33 @@ const AppContext = createContext(null);
 
 const STORAGE_KEY = 'learn-he-progress-v1';
 
-function loadProgress() {
+function loadProgress(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
 }
 
-export function AppProvider({ children }) {
+export function AppProvider({ children, playerId }) {
   // ניווט מבוסס מצב (stack) ללא תלות חיצונית
-  const [stack, setStack] = useState([{ screen: 'home', params: {} }]);
-  const [progress, setProgress] = useState(loadProgress);
+  const [stack, setStack] = useState(() => {
+    const route = new URLSearchParams(window.location.search).get('game');
+    const allowed = ['typing-home', 'math', 'english', 'science', 'music-home', 'letters', 'reading-home', 'art'];
+    return [{screen: allowed.includes(route) ? route : 'home', params: {}}];
+  });
+  // Keep unassigned legacy scores intact instead of attributing them to a child.
+  const storageKey = STORAGE_KEY + ':' + playerId;
+  const [progress, setProgress] = useState(() => loadProgress(storageKey));
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      localStorage.setItem(storageKey, JSON.stringify(progress));
     } catch {
       // התעלמות משגיאות אחסון (מצב פרטי וכד')
     }
-  }, [progress]);
+  }, [progress, storageKey]);
 
   const navigate = useCallback((screen, params = {}) => {
     setStack((prev) => [...prev, { screen, params }]);
@@ -37,6 +43,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const goHome = useCallback(() => {
+    if (process.env.REACT_APP_CREW_HOME) { window.location.assign(process.env.REACT_APP_CREW_HOME); return; }
     setStack([{ screen: 'home', params: {} }]);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);

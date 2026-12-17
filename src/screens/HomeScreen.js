@@ -67,7 +67,8 @@ export default function HomeScreen() {
         <motion.h1 initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
           🎓 עולם הלמידה
         </motion.h1>
-        <p>משחקים ושיעורים מהנים לכל כיתה - בואו נלמד ביחד!</p>
+        <p>משחקים ושיעורים מהנים לכל כיתה · אפשר להתחיל כאורחים</p>
+        {process.env.REACT_APP_CREW_HOME && <a href={process.env.REACT_APP_CREW_HOME}>חזרה למשימות המשפחתיות · LumoCrew</a>}
       </Hero>
 
       <SectionTitle>בחרו כיתה</SectionTitle>
